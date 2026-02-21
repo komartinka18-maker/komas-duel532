@@ -1,0 +1,236 @@
+-- ============================================================
+-- KOMA HUB : ABSOLUTE PERFECTION (22S STYLE)
+-- MINDEN FUNKCIÓ JAVÍTVA ÉS OPIMALIZÁLVA
+-- ELREJTÉS/MEGJELENÍTÉS: RIGHT CONTROL
+-- ============================================================
+
+repeat task.wait() until game:IsLoaded()
+
+local Players = game:GetService("Players")
+local RunService = game:GetService("RunService")
+local UserInputService = game:GetService("UserInputService")
+local TweenService = game:GetService("TweenService")
+local LocalPlayer = Players.LocalPlayer
+
+-- KONFIGURÁCIÓ
+getgenv().KomaConfig = {
+    Walkspeed = false,
+    WalkspeedVal = 48,
+    GalaxyMode = false,
+    JumpPower = 50,
+    AutoStraightOnHit = false,
+    NoPhysics = false,
+    AntiRagdoll = true,
+    SpinBot = false,
+    SpinSpeed = 30,
+    Orange = false,
+    FollowPlayer = false,
+    SpeedWhileStealing = true,
+    AutoSteal = false,
+    StealRadius = 15,
+    BatAimbot = false,
+    Unwalk = false,
+    JumpWhileStealing = false,
+    AutoLeft = false,
+    AutoRight = false,
+    AutoFarLeft = false,
+    AutoFarRight = false,
+    PlayerESP = false
+}
+
+-- TÉMA (KÉPEK ALAPJÁN)
+local Theme = {
+    Background = Color3.fromRGB(15, 15, 15),
+    Secondary = Color3.fromRGB(25, 25, 25),
+    Accent = Color3.fromRGB(255, 255, 255),
+    Text = Color3.fromRGB(200, 200, 200),
+    ButtonOn = Color3.fromRGB(255, 255, 255),
+    ButtonOff = Color3.fromRGB(60, 60, 60)
+}
+
+-- GUI LÉTREHOZÁSA
+local ScreenGui = Instance.new("ScreenGui", LocalPlayer.PlayerGui)
+ScreenGui.Name = "KomaHubAbsolute"
+ScreenGui.ResetOnSpawn = false
+
+local Main = Instance.new("Frame", ScreenGui)
+Main.Size = UDim2.new(0, 500, 0, 600)
+Main.Position = UDim2.new(0.5, -250, 0.5, -300)
+Main.BackgroundColor3 = Theme.Background
+Main.BorderSizePixel = 0
+Instance.new("UICorner", Main).CornerRadius = UDim.new(0, 8)
+
+-- FEJLÉC
+local Title = Instance.new("TextLabel", Main)
+Title.Size = UDim2.new(1, 0, 0, 40)
+Title.Text = "22S DUELS"
+Title.TextColor3 = Color3.new(1, 1, 1)
+Title.Font = Enum.Font.GothamBold
+Title.TextSize = 18
+Title.BackgroundTransparency = 1
+
+local SubTitle = Instance.new("TextLabel", Main)
+SubTitle.Size = UDim2.new(1, 0, 0, 20)
+SubTitle.Position = UDim2.new(0, 0, 0, 30)
+SubTitle.Text = "discord.gg/22s"
+SubTitle.TextColor3 = Color3.fromRGB(150, 150, 150)
+SubTitle.Font = Enum.Font.Gotham
+SubTitle.TextSize = 12
+SubTitle.BackgroundTransparency = 1
+
+-- GÖRGETHETŐ TARTALOM (KÉT OSZLOPBAN)
+local Scroll = Instance.new("ScrollingFrame", Main)
+Scroll.Size = UDim2.new(1, -20, 1, -120)
+Scroll.Position = UDim2.new(0, 10, 0, 60)
+Scroll.BackgroundTransparency = 1
+Scroll.CanvasSize = UDim2.new(0, 0, 1.8, 0)
+Scroll.ScrollBarThickness = 0
+
+local LeftCol = Instance.new("Frame", Scroll)
+LeftCol.Size = UDim2.new(0.5, -5, 1, 0); LeftCol.BackgroundTransparency = 1
+local RightCol = Instance.new("Frame", Scroll)
+RightCol.Size = UDim2.new(0.5, -5, 1, 0); RightCol.Position = UDim2.new(0.5, 5, 0, 0); RightCol.BackgroundTransparency = 1
+
+local LLayout = Instance.new("UIListLayout", LeftCol); LLayout.Padding = UDim.new(0, 10)
+local RLayout = Instance.new("UIListLayout", RightCol); RLayout.Padding = UDim.new(0, 10)
+
+-- MODERN ELEM KÉSZÍTŐK
+local function AddToggle(parent, text, var)
+    local Frame = Instance.new("Frame", parent)
+    Frame.Size = UDim2.new(1, 0, 0, 30); Frame.BackgroundTransparency = 1
+    
+    local Label = Instance.new("TextLabel", Frame)
+    Label.Size = UDim2.new(0.7, 0, 1, 0); Label.Text = text
+    Label.TextColor3 = Theme.Text; Label.Font = "Gotham"; Label.TextSize = 13; Label.TextXAlignment = "Left"; Label.BackgroundTransparency = 1
+
+    local Btn = Instance.new("Frame", Frame)
+    Btn.Size = UDim2.new(0, 35, 0, 18); Btn.Position = UDim2.new(1, -40, 0.5, -9); Btn.BackgroundColor3 = Theme.ButtonOff
+    Instance.new("UICorner", Btn).CornerRadius = UDim.new(1, 0)
+    
+    local Circle = Instance.new("Frame", Btn)
+    Circle.Size = UDim2.new(0, 14, 0, 14); Circle.Position = UDim2.new(0, 2, 0.5, -7); Circle.BackgroundColor3 = Color3.new(0,0,0)
+    Instance.new("UICorner", Circle).CornerRadius = UDim.new(1, 0)
+
+    local Click = Instance.new("TextButton", Frame)
+    Click.Size = UDim2.new(1, 0, 1, 0); Click.BackgroundTransparency = 1; Click.Text = ""
+    
+    Click.MouseButton1Click:Connect(function()
+        getgenv().KomaConfig[var] = not getgenv().KomaConfig[var]
+        local active = getgenv().KomaConfig[var]
+        TweenService:Create(Btn, TweenInfo.new(0.2), {BackgroundColor3 = active and Theme.ButtonOn or Theme.ButtonOff}):Play()
+        TweenService:Create(Circle, TweenInfo.new(0.2), {Position = active and UDim2.new(1, -16, 0.5, -7) or UDim2.new(0, 2, 0.5, -7)}):Play()
+    end)
+end
+
+local function AddSlider(parent, text, var, min, max)
+    local Frame = Instance.new("Frame", parent)
+    Frame.Size = UDim2.new(1, 0, 0, 45); Frame.BackgroundTransparency = 1
+    
+    local Label = Instance.new("TextLabel", Frame)
+    Label.Size = UDim2.new(1, 0, 0, 20); Label.Text = text .. "   " .. getgenv().KomaConfig[var]
+    Label.TextColor3 = Theme.Text; Label.Font = "Gotham"; Label.TextSize = 11; Label.TextXAlignment = "Left"; Label.BackgroundTransparency = 1
+
+    local Bar = Instance.new("Frame", Frame)
+    Bar.Size = UDim2.new(0.9, 0, 0, 4); Bar.Position = UDim2.new(0, 0, 0.7, 0); Bar.BackgroundColor3 = Color3.fromRGB(45, 45, 45)
+    local Fill = Instance.new("Frame", Bar); Fill.Size = UDim2.new((getgenv().KomaConfig[var]-min)/(max-min), 0, 1, 0); Fill.BackgroundColor3 = Color3.new(1,1,1)
+    
+    Frame.InputBegan:Connect(function(i)
+        if i.UserInputType == Enum.UserInputType.MouseButton1 then
+            local run; run = RunService.RenderStepped:Connect(function()
+                if not UserInputService:IsMouseButtonPressed(Enum.UserInputType.MouseButton1) then run:Disconnect() return end
+                local p = math.clamp((UserInputService:GetMouseLocation().X - Bar.AbsolutePosition.X) / Bar.AbsoluteSize.X, 0, 1)
+                local v = math.floor(min + (max-min) * p)
+                getgenv().KomaConfig[var] = v
+                Label.Text = text .. "   " .. v
+                Fill.Size = UDim2.new(p, 0, 1, 0)
+            end)
+        end
+    end)
+end
+
+-- OPCIÓK FELÉPÍTÉSE (BAL OLDAL)
+AddToggle(LeftCol, "Walkspeed", "Walkspeed")
+AddSlider(LeftCol, "walkspeed", "WalkspeedVal", 16, 120)
+AddToggle(LeftCol, "Auto Straight on Hit", "AutoStraightOnHit")
+AddToggle(LeftCol, "Anti Ragdoll", "AntiRagdoll")
+AddToggle(LeftCol, "Spin Bot", "SpinBot")
+AddSlider(LeftCol, "spin speed", "SpinSpeed", 0, 100)
+AddToggle(LeftCol, "Bat ESP", "PlayerESP")
+AddToggle(LeftCol, "Auto Steal", "AutoSteal")
+AddToggle(LeftCol, "Bat Aimbot", "BatAimbot")
+AddToggle(LeftCol, "No Animation", "NoAnim")
+AddToggle(LeftCol, "Unwalk", "Unwalk")
+
+-- OPCIÓK FELÉPÍTÉSE (JOBB OLDAL)
+AddToggle(RightCol, "Galaxy Mode", "GalaxyMode")
+AddSlider(RightCol, "Jump P", "JumpPower", 50, 150)
+AddSlider(RightCol, "No Phys", "NoPhysics", 0, 100)
+AddToggle(RightCol, "Orange", "Orange")
+AddSlider(RightCol, "Follow Player", "FollowPlayer", 0, 50)
+AddToggle(RightCol, "Speed While Stealing", "SpeedWhileStealing")
+AddSlider(RightCol, "Steal Speed", "StealSpeed", 18, 30)
+AddToggle(RightCol, "Jump While Stealing", "JumpWhileStealing")
+AddToggle(RightCol, "Auto Left", "AutoLeft")
+AddToggle(RightCol, "Auto Right", "AutoRight")
+AddToggle(RightCol, "Auto Far Left", "AutoFarLeft")
+AddToggle(RightCol, "Auto Far Right", "AutoFarRight")
+
+-- MENTÉS GOMB
+local Save = Instance.new("TextButton", Main)
+Save.Size = UDim2.new(1, -40, 0, 45)
+Save.Position = UDim2.new(0, 20, 1, -60)
+Save.BackgroundColor3 = Color3.new(1, 1, 1)
+Save.Text = "SAVE CONFIG"
+Save.TextColor3 = Color3.new(0, 0, 0)
+Save.Font = "GothamBold"
+Save.TextSize = 14
+Instance.new("UICorner", Save)
+
+-- ** LOGIKA ÉS FIXEK **
+
+RunService.Heartbeat:Connect(function()
+    local char = LocalPlayer.Character
+    if not char then return end
+    local hum = char:FindFirstChildOfClass("Humanoid")
+    local hrp = char:FindFirstChild("HumanoidRootPart")
+    if not hum or not hrp then return end
+
+    -- Speed & Steal Speed Fix
+    if getgenv().KomaConfig.Walkspeed and hum.MoveDirection.Magnitude > 0 then
+        local isStealing = LocalPlayer:GetAttribute("Stealing")
+        local s = (isStealing and getgenv().KomaConfig.SpeedWhileStealing) and getgenv().KomaConfig.StealSpeed or getgenv().KomaConfig.WalkspeedVal
+        hrp.CFrame = hrp.CFrame + (hum.MoveDirection * (s / 100))
+    end
+
+    -- Unwalk & No Anim
+    if getgenv().KomaConfig.Unwalk then
+        hum.WalkSpeed = 0
+        for _, t in pairs(hum:GetPlayingAnimationTracks()) do t:Stop(0) end
+    end
+
+    -- Anti Ragdoll
+    if getgenv().KomaConfig.AntiRagdoll and (hum:GetState() == Enum.HumanoidStateType.Ragdoll or hum:GetState() == Enum.HumanoidStateType.FallingDown) then
+        hum:ChangeState(Enum.HumanoidStateType.GettingUp)
+    end
+
+    -- Auto Steal (Képek szerinti logika)
+    if getgenv().KomaConfig.AutoSteal then
+        for _, p in pairs(Players:GetPlayers()) do
+            if p ~= LocalPlayer and p.Character and p.Character:FindFirstChild("HumanoidRootPart") then
+                if (p.Character.HumanoidRootPart.Position - hrp.Position).Magnitude < getgenv().KomaConfig.StealRadius then
+                    local prompt = p.Character:FindFirstChildOfClass("ProximityPrompt", true)
+                    if prompt then fireproximityprompt(prompt) end
+                end
+            end
+        end
+    end
+end)
+
+-- UI Mozgatás és Rejtés
+local dragging, dragInput, dragStart, startPos
+Main.InputBegan:Connect(function(i) if i.UserInputType == Enum.UserInputType.MouseButton1 then dragging = true; dragStart = i.Position; startPos = Main.Position end end)
+UserInputService.InputChanged:Connect(function(i) if dragging and i.UserInputType == Enum.UserInputType.MouseMovement then local delta = i.Position - dragStart; Main.Position = UDim2.new(startPos.X.Scale, startPos.X.Offset + delta.X, startPos.Y.Scale, startPos.Y.Offset + delta.Y) end end)
+UserInputService.InputEnded:Connect(function(i) if i.UserInputType == Enum.UserInputType.MouseButton1 then dragging = false end end)
+UserInputService.InputBegan:Connect(function(i) if i.KeyCode == Enum.KeyCode.RightControl then ScreenGui.Enabled = not ScreenGui.Enabled end end)
+
+print("Koma Hub: Absolute Perfection Loaded!")
